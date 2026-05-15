@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CSV → SQL Generator</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app">
+    <header class="app-header">
+      <div class="header-inner">
+        <div class="logo">
+          <span class="logo-icon">⬡</span>
+          <span class="logo-text">CSV<em>SQL</em></span>
+        </div>
+        <p class="tagline">Pega datos CSV o de Excel · Edita · Genera SQL</p>
+      </div>
+    </header>
+
+    <main class="app-main">
+
+      <!-- PASO 1: INPUT -->
+      <section class="card" id="section-input">
+        <div class="card-head">
+          <span class="step-badge">01</span>
+          <h2>Pegar Datos</h2>
+        </div>
+        <div class="card-body">
+          <textarea id="csv-input" placeholder="Pega aquí tus datos CSV o copiados desde Excel (la primera fila se usará como encabezados)&#10;&#10;Ejemplo:&#10;id,nombre,email,edad&#10;1,Ana López,ana@email.com,28&#10;2,Carlos Ruiz,carlos@email.com,35"></textarea>
+          <div class="input-actions">
+            <div class="separator-group">
+              <label>Separador:</label>
+              <select id="separator">
+                <option value="auto">Auto-detectar</option>
+                <option value=",">Coma (,)</option>
+                <option value=";">Punto y coma (;)</option>
+                <option value="\t">Tabulación</option>
+                <option value="|">Pipe (|)</option>
+              </select>
+            </div>
+            <div class="btn-group">
+              <button class="btn btn-secondary" id="btn-sample">Cargar ejemplo</button>
+              <button class="btn btn-primary" id="btn-parse">
+                <span>Procesar datos</span>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- PASO 2: CONFIGURAR TABLA -->
+      <section class="card hidden" id="section-config">
+        <div class="card-head">
+          <span class="step-badge">02</span>
+          <h2>Configurar Tabla</h2>
+          <div class="ai-badge">
+            <span class="ai-dot"></span>IA detectando tipos
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="config-row">
+            <div class="field-group">
+              <label for="table-name">Nombre de la tabla</label>
+              <input type="text" id="table-name" value="mi_tabla" placeholder="nombre_tabla" />
+            </div>
+            <div class="field-group">
+              <label for="engine">Motor</label>
+              <select id="engine">
+                <option value="InnoDB">InnoDB</option>
+                <option value="MyISAM">MyISAM</option>
+                <option value="MEMORY">MEMORY</option>
+              </select>
+            </div>
+            <div class="field-group">
+              <label for="charset">Charset</label>
+              <select id="charset">
+                <option value="utf8mb4">utf8mb4</option>
+                <option value="utf8">utf8</option>
+                <option value="latin1">latin1</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="columns-config" id="columns-config">
+            <!-- Generado dinámicamente -->
+          </div>
+        </div>
+      </section>
+
+      <!-- PASO 3: PREVISUALIZACIÓN -->
+      <section class="card hidden" id="section-preview">
+        <div class="card-head">
+          <span class="step-badge">03</span>
+          <h2>Previsualización</h2>
+          <span class="row-count" id="row-count"></span>
+        </div>
+        <div class="card-body">
+          <div class="table-wrapper" id="table-wrapper">
+            <!-- Tabla generada dinámicamente -->
+          </div>
+        </div>
+      </section>
+
+      <!-- PASO 4: SQL -->
+      <section class="card hidden" id="section-sql">
+        <div class="card-head">
+          <span class="step-badge">04</span>
+          <h2>SQL Generado</h2>
+          <div class="sql-actions">
+            <button class="btn btn-sm btn-ghost" id="btn-copy-sql">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+              Copiar
+            </button>
+            <button class="btn btn-sm btn-ghost" id="btn-download-sql">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              Descargar .sql
+            </button>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="sql-tabs">
+            <button class="sql-tab active" data-tab="create">CREATE TABLE</button>
+            <button class="sql-tab" data-tab="insert">INSERT INTO</button>
+            <button class="sql-tab" data-tab="full">Completo</button>
+          </div>
+          <pre class="sql-output" id="sql-output"><code id="sql-code"></code></pre>
+        </div>
+      </section>
+
+      <!-- BOTÓN GENERAR SQL -->
+      <div class="generate-bar hidden" id="generate-bar">
+        <button class="btn btn-generate" id="btn-generate-sql">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+          Generar SQL con IA
+        </button>
+      </div>
+
+    </main>
+
+    <footer class="app-footer">
+      <p>CSVSQL · Vanilla JS · Sin dependencias externas</p>
+    </footer>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="script.js"></script>
+</body>
+</html>
